@@ -59,7 +59,7 @@ html,body{height:100%;background:#040405;color:#fff;overflow:hidden;
 .chip.fill{background:var(--a);border-color:var(--a);color:#0a0a0c;font-weight:700}
 
 /* tiles */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;margin-top:7cqw}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3cqw;margin-top:7cqw}
 .tile{background:rgba(255,255,255,.07);border-radius:3cqw;padding:4cqw}
 .tile .n{font-size:11cqw;line-height:1}
 .tile .l{font-size:3.1cqw;line-height:1.3;color:rgba(255,255,255,.7);margin-top:1.5cqw}
@@ -137,12 +137,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .years button.sel,.btn.pri{background:var(--a);border-color:var(--a);color:#0a0a0c}
 .years button:focus-visible,.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sum .card{background:rgba(255,255,255,.07);border-radius:4cqw;padding:5cqw;margin-top:5cqw}
-.sum .two{display:grid;grid-template-columns:1fr 1fr;gap:5cqw}
+.sum .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5cqw}
 .sum h4{font-size:2.7cqw;letter-spacing:.18em;text-transform:uppercase;color:var(--a);margin-bottom:2cqw}
 .sum li{list-style:none;font-size:3.4cqw;font-weight:600;line-height:1.25;margin-bottom:1.6cqw}
 .sum li small{display:block;font-weight:400;font-size:2.7cqw;color:rgba(255,255,255,.6)}
-.sum .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2cqw;margin-top:4cqw;text-align:center}
-.sum .grid b{display:block;font-size:7cqw;line-height:1}
+.sum .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2cqw;margin-top:4cqw;text-align:center}
+.sum .grid b{display:block;font-size:6.4cqw;line-height:1;white-space:nowrap}
 .sum .grid span{font-size:2.5cqw;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em}
 .actions{display:flex;gap:3cqw;margin-top:6cqw}
 /* landing, shown on the hosted page before a library is picked */
@@ -546,9 +546,15 @@ function showLanding() {
   let busy = false;
   const run = async (files) => {
     files = [...files];
-    const db = files.find((f) => /\.db$/i.test(f.name)) || files.find((f) => !/-(wal|shm)$/i.test(f.name));
+    const db = files.find((f) => /^master\.db$/i.test(f.name)) || files.find((f) => /\.db$/i.test(f.name)) ||
+      files.find((f) => !/-(wal|shm)$/i.test(f.name));
     const wal = files.find((f) => /-wal$/i.test(f.name));
-    if (!db || busy) return;
+    if (busy || !files.length) return;
+    if (!db) {
+      status.className = 'status err';
+      status.textContent = 'That is only the -wal file. Select master.db along with it.';
+      return;
+    }
     busy = true; status.className = 'status';
     try {
       await ready;
@@ -562,7 +568,7 @@ function showLanding() {
   };
   window.runWrapped = run;
   document.getElementById('drop').addEventListener('click', () => input.click());
-  input.addEventListener('change', () => run(input.files));
+  input.addEventListener('change', () => { run(input.files); input.value = ''; }); // reset so the same file can be picked again
   addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('dragging'); });
   addEventListener('dragleave', () => stage.classList.remove('dragging'));
   addEventListener('drop', (e) => { e.preventDefault(); stage.classList.remove('dragging'); run(e.dataTransfer.files); });
