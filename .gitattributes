@@ -1,0 +1,2 @@
+# keep Windows line endings so the launcher works from a zip download
+*.bat -text

@@ -1,0 +1,10 @@
+{
+  "name": "rekordbox-wrapped",
+  "version": "1.0.0",
+  "description": "Spotify Wrapped style recap built from your Rekordbox play history",
+  "main": "wrapped.js",
+  "scripts": {
+    "start": "node wrapped.js"
+  },
+  "private": true
+}

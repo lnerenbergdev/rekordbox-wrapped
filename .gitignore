@@ -1,0 +1,9 @@
+# your own generated Wrapped and library files stay off GitHub
+rekordbox-wrapped*.html
+rekordbox-wrapped-*.png
+*.db
+*.db-wal
+*.db-shm
+
+node_modules/
+.claude/
